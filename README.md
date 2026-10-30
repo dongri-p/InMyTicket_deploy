@@ -12,8 +12,9 @@
 | `frontend` | `ghcr.io/dongri-p/inmyticket-frontend` | 80, 443 | React 정적 파일 서빙, HTTPS, `/api/` 요청을 백엔드로 전달 |
 | `backend` | `ghcr.io/dongri-p/inmyticket-backend` | 없음 | Spring Boot API (`prod` 프로필) |
 | `db` | `mysql:8.0` | 없음 | 데이터 저장 (`db_data` 볼륨) |
+| `redis` | `redis:7.4-alpine` | 없음 | 예매 오픈 직후 대기열 (순번·입장 허가, 디스크 저장 안 함, 최대 64MB) |
 
-- 밖에서 들어올 수 있는 건 nginx(80/443)뿐이고, 백엔드와 DB는 포트를 열지 않았습니다.
+- 밖에서 들어올 수 있는 건 nginx(80/443)뿐이고, 백엔드·DB·Redis는 포트를 열지 않았습니다.
 - 백엔드·프론트 이미지는 각 저장소의 GitHub Actions가 빌드해서 GHCR에 올립니다. EC2는 빌드하지 않고 이미지를 받아서 실행만 합니다. RAM 1GB 인스턴스에서 직접 빌드하다 메모리가 부족했던 게 이유였습니다.
 - `nginx/default.conf`는 80으로 들어온 요청을 HTTPS 도메인으로 보내고, 443에서 화면과 API 프록시를 처리합니다. 컨테이너 기본 설정을 볼륨으로 덮어씁니다.
 - 캐시: `index.html`은 `no-cache`로 매번 새 버전인지 확인하게 하고, 파일 이름에 해시가 붙는 `/assets/`는 1년 동안 캐시합니다. 배포 후에도 예전 화면이 남아 있는 일을 막으면서 JS·CSS는 다시 받지 않게 하려는 설정입니다.

@@ -14,9 +14,11 @@ services:
       - KOPIS_API_KEY=${KOPIS_API_KEY}
       - TOSS_SECRET_KEY=${TOSS_SECRET_KEY}
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
+      - SPRING_DATA_REDIS_HOST=redis
       - JAVA_TOOL_OPTIONS=-Duser.timezone=Asia/Seoul
     depends_on:
       - db
+      - redis
     restart: always
 
   frontend:
@@ -40,6 +42,13 @@ services:
       - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
     volumes:
       - db_data:/var/lib/mysql
+    restart: always
+
+  redis:
+    # 예매 오픈 직후 대기열(순번·입장 허가)만 담는다. 잠깐 쓰고 버리는 값이라 디스크에 저장하지 않는다.
+    # 메모리가 차면 지우지 않고 쓰기를 거절한다(noeviction) - 순번이 몰래 사라지는 것보다 503이 낫다.
+    image: redis:7.4-alpine
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction", "--save", "", "--appendonly", "no"]
     restart: always
 
 volumes:
