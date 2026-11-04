@@ -1,6 +1,6 @@
 # InMyTicket Deploy
 
-티켓 예매 사이트 InMyTicket을 EC2 한 대에 띄우는 배포 설정입니다. 백엔드, 프론트엔드, MySQL을 Docker Compose로 한 번에 실행합니다.
+티켓 예매 사이트 InMyTicket을 EC2 한 대에 띄우는 배포 설정입니다. 백엔드, 프론트엔드, MySQL, Redis를 Docker Compose로 한 번에 실행합니다.
 프로젝트 소개는 [백엔드 README](https://github.com/dongri-p/InMyTicket_JPA)에 있고, 배포하면서 겪은 문제는 [배포 트러블슈팅 문서](https://github.com/dongri-p/InMyTicket_JPA/blob/main/docs/deployment-troubleshooting.md)에 정리했습니다.
 
 **데모: https://inmyticket.duckdns.org**
