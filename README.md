@@ -39,13 +39,16 @@ docker compose up -d
 
 ## 운영하면서 쓰는 명령
 
-- 배포는 Actions가 자동으로 합니다. 손으로 반영할 때는 `docker compose pull <서비스> && docker compose up -d --no-deps <서비스>`를 씁니다.
+- 배포는 Actions가 자동으로 합니다. 백엔드를 손으로 반영할 때는 `sudo docker compose pull backend && sudo sh deploy-backend.sh`, 나머지는 `docker compose pull <서비스> && docker compose up -d --no-deps <서비스>`를 씁니다.
+- `deploy-backend.sh`는 새 백엔드가 응답하는 것을 확인하고 nginx를 새 쪽으로 돌린 뒤 기존 백엔드를 내립니다. 새 백엔드가 뜨지 못하면 그것만 지우고 기존 백엔드를 유지합니다.
+- 배포하는 동안 옛 버전과 새 버전이 같은 DB를 씁니다. 컬럼을 지우거나 이름을 바꿀 때는, 먼저 안 쓰는 코드를 배포하고 다음 배포에서 컬럼을 지웁니다.
+- 예매 오픈 직후에는 배포하지 않습니다. 백엔드가 2개인 동안 대기열 입장도 두 배 속도로 처리됩니다.
 - nginx는 도커 내장 DNS(`resolver 127.0.0.11`)로 `backend` 주소를 요청할 때마다 다시 찾습니다. 그래서 백엔드를 다시 띄워도 frontend를 재시작할 필요가 없습니다. `nginx/default.conf`를 고친 뒤에는 `docker compose exec frontend nginx -s reload`로 반영합니다.
 - 관리자 비밀번호를 바꾸려면 `.env`의 `ADMIN_PASSWORD`를 고치고 `docker compose up -d --no-deps backend`를 실행합니다.
 
 ## 아직 부족한 점
 
-- 백엔드를 다시 띄우면 기동하는 20초 정도 API가 502를 반환합니다. healthcheck를 붙여 기동이 끝난 뒤 넘기는 방식으로 줄일 수 있을 것 같습니다.
+- 배포하는 약 20초 동안 백엔드가 2개 떠 있어야 해서 여유 메모리가 필요합니다. 부족하면 기존 방식으로 교체하고, 이때는 502가 납니다.
 - DB 백업은 도커 볼륨뿐이라 인스턴스나 볼륨이 망가지면 복구할 방법이 없습니다. 주기적인 `mysqldump`나 EBS 스냅샷이 필요합니다.
 - 로그는 `docker logs`로 직접 보는 정도이고, 모니터링이나 알림은 없습니다.
 - 서버가 한 대라 이 인스턴스가 죽으면 서비스 전체가 멈춥니다.
